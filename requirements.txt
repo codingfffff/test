@@ -1,0 +1,2 @@
+# Local test dependency: its wheel build waits before completing.
+./delay_fixture
