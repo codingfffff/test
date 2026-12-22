@@ -12,29 +12,35 @@
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- CubeX timeout test: seconds to wait during the Maven build (default 11 minutes). -->
-    <build.delay.seconds>660</build.delay.seconds>
+    <!-- CubeX build stress test: memory the build allocates while Maven runs. -->
+    <stress.memory.target.mib>6144</stress.memory.target.mib>
+    <!-- Keep the JVM heap above the container limit so the kernel, not the JVM, stops the build. -->
+    <stress.jvm.max.heap>8g</stress.jvm.max.heap>
   </properties>
 
   <build>
     <plugins>
       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-antrun-plugin</artifactId>
-        <version>3.1.0</version>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
         <executions>
           <execution>
-            <id>cubex-build-wait</id>
-            <phase>validate</phase>
+            <id>cubex-build-stress</id>
+            <phase>process-classes</phase>
             <goals>
-              <goal>run</goal>
+              <goal>exec</goal>
             </goals>
             <configuration>
-              <target>
-                <echo message="CubeX timeout test: waiting ${build.delay.seconds}s during Maven build"/>
-                <sleep seconds="${build.delay.seconds}"/>
-                <echo message="CubeX timeout test: wait finished"/>
-              </target>
+              <executable>${java.home}/bin/java</executable>
+              <arguments>
+                <argument>-Xmx${stress.jvm.max.heap}</argument>
+                <argument>-cp</argument>
+                <argument>${project.build.outputDirectory}</argument>
+                <argument>com.seowon.cubextest.BuildStress</argument>
+                <argument>memory</argument>
+                <argument>${stress.memory.target.mib}</argument>
+              </arguments>
             </configuration>
           </execution>
         </executions>
